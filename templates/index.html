@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Code Debugger</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🤖 AI Code Debugger</h1>
+
+        <p class="subtitle">
+            Debug, explain, and fix code in multiple programming languages.
+        </p>
+
+
+        <label for="language">
+            Programming Language
+        </label>
+
+        <select id="language">
+            <option value="Python">Python</option>
+            <option value="Java">Java</option>
+            <option value="C">C</option>
+            <option value="C++">C++</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="C#">C#</option>
+            <option value="Go">Go</option>
+            <option value="PHP">PHP</option>
+            <option value="SQL">SQL</option>
+        </select>
+
+
+        <textarea
+            id="codeInput"
+            placeholder="Paste your code here..."
+        ></textarea>
+
+
+        <button onclick="debugCode()">
+            🔍 Debug Code
+        </button>
+
+
+        <div id="loading">
+            Analyzing your code...
+        </div>
+
+
+        <div id="result">
+        </div>
+
+    </div>
+
+
+    <script>
+
+        async function debugCode() {
+
+            const code = document.getElementById("codeInput").value;
+            const language = document.getElementById("language").value;
+
+            const result = document.getElementById("result");
+            const loading = document.getElementById("loading");
+
+
+            if (!code.trim()) {
+
+                result.innerHTML =
+                    "<p>Please enter some code.</p>";
+
+                return;
+            }
+
+
+            loading.style.display = "block";
+            result.innerHTML = "";
+
+
+            try {
+
+                const response = await fetch("/debug", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        code: code,
+                        language: language
+                    })
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (data.success) {
+
+                    result.innerHTML = `
+                        <h2>🐛 Debugging Result</h2>
+                        <pre>${data.result}</pre>
+                    `;
+
+                } else {
+
+                    result.innerHTML = `
+                        <p>Error: ${data.error}</p>
+                    `;
+
+                }
+
+
+            } catch (error) {
+
+                result.innerHTML = `
+                    <p>Something went wrong. Please try again.</p>
+                `;
+
+            } finally {
+
+                loading.style.display = "none";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
